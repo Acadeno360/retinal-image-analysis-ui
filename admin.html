@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — RetinalHeart AI</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link href="./assets/css/base.css" rel="stylesheet" />
+  <style>
+    .dash{padding:20px 0}
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><i class="fa-solid fa-eye"></i> RetinalHeart AI</div>
+      <ul class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./login.html">Logout</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container dash">
+    <h2>Admin Overview</h2>
+    <div class="cards">
+      <div class="card"><h3>Users</h3><p class="muted"><b id="uTotal"></b> total · <b id="uDoctors"></b> doctors · <b id="uLabs"></b> lab techs · <b id="uAdmins"></b> admins</p></div>
+      <div class="card"><h3>Tests (30d)</h3><p class="muted"><b id="tests"></b> processed · <b id="onTime"></b>% on-time</p></div>
+      <div class="card"><h3>AI Accuracy</h3><p class="muted"><b id="auc"></b> validation AUC</p></div>
+    </div>
+  </main>
+
+  <footer class="site"><div class="container inner">© <span id="y"></span> RetinalHeart AI</div></footer>
+
+  <script>
+    const metrics={users:{total:28,doctors:12,labs:14,admins:2},tests:{count:312,onTime:92},ai:{auc:'95.1%'}};
+    function render(){
+      document.getElementById('uTotal').textContent=metrics.users.total;
+      document.getElementById('uDoctors').textContent=metrics.users.doctors;
+      document.getElementById('uLabs').textContent=metrics.users.labs;
+      document.getElementById('uAdmins').textContent=metrics.users.admins;
+      document.getElementById('tests').textContent=metrics.tests.count;
+      document.getElementById('onTime').textContent=metrics.tests.onTime;
+      document.getElementById('auc').textContent=metrics.ai.auc;
+    }
+    document.getElementById('y').textContent=new Date().getFullYear();
+    render();
+  </script>
+</body>
+</html>
+

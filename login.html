@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — RetinalHeart AI</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link href="./assets/css/base.css" rel="stylesheet" />
+  <style>
+    .auth{display:grid;place-items:center;min-height:calc(100vh - 120px)}
+    .panel{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer}
+    .tab.active{background:#e6fffb;color:var(--primary-700);border-color:#99f6e4}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+    .field input,.field select{padding:10px;border:1px solid var(--border);border-radius:10px}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+    .help{margin-top:8px}
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><i class="fa-solid fa-eye"></i> RetinalHeart AI</div>
+      <ul class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="auth">
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" onclick="setRole('doctor')">Doctor</button>
+        <button class="tab" onclick="setRole('lab')">Lab Technician</button>
+        <button class="tab" onclick="setRole('admin')">Admin</button>
+      </div>
+      <div class="field"><label>Role</label><select id="role"><option value="doctor">Doctor</option><option value="lab">Lab Technician</option><option value="admin">Admin</option></select></div>
+      <div class="field"><label>Email</label><input id="email" placeholder="name@example.com"/></div>
+      <div class="field"><label>Password</label><input id="password" type="password" placeholder="••••••••"/></div>
+      <div class="actions">
+        <a class="btn" href="./index.html">Cancel</a>
+        <button class="btn btn-primary" onclick="login()">Continue</button>
+      </div>
+      <div class="help muted">Demo creds — Doctor: dr@demo.health · Lab: lab@demo.health · Admin: admin@retinalheart.ai · Password: demo123</div>
+    </div>
+  </main>
+
+  <footer class="site"><div class="container inner">© <span id="y"></span> RetinalHeart AI</div></footer>
+
+  <script>
+    const demoUsers={doctor:{email:'dr@demo.health',password:'demo123'},lab:{email:'lab@demo.health',password:'demo123'},admin:{email:'admin@retinalheart.ai',password:'demo123'}};
+    function setRole(role){
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      const idx={doctor:0,lab:1,admin:2}[role];
+      document.querySelectorAll('.tab')[idx].classList.add('active');
+      document.getElementById('role').value=role;
+      document.getElementById('email').value=demoUsers[role].email;
+      document.getElementById('password').value=demoUsers[role].password;
+    }
+    function login(){
+      const role=document.getElementById('role').value;
+      if(role==='lab') location.href='./lab.html';
+      else if(role==='doctor') location.href='./doctor.html';
+      else location.href='./admin.html';
+    }
+    document.getElementById('y').textContent=new Date().getFullYear();
+    setRole('doctor');
+  </script>
+</body>
+</html>
+

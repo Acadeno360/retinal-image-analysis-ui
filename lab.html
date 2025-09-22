@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Dashboard — RetinalHeart AI</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link href="./assets/css/base.css" rel="stylesheet" />
+  <style>
+    .dash{padding:20px 0}
+    .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .tab.active{background:#e6fffb}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px;border-bottom:1px solid var(--border);text-align:left}
+    th{background:#f8fafc}
+    .badge{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;display:inline-block}
+    .b-pending{background:#f59e0b;color:#111}
+    .b-progress{background:#0284c7;color:#fff}
+    .b-done{background:#10b981;color:#fff}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .sheet{width:100%;max-width:430px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+    .field input,.field select{padding:10px;border:1px solid var(--border);border-radius:10px}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><i class="fa-solid fa-eye"></i> RetinalHeart AI</div>
+      <ul class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./login.html">Logout</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container dash">
+    <div class="head">
+      <div>
+        <h2>Lab Technician</h2>
+        <div class="muted">Signed in as <b>lab@demo.health</b></div>
+      </div>
+      <div>
+        <button class="btn" onclick="openPatient()"><i class="fa-solid fa-user-plus"></i> Add Patient</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="tab('list')">Patients</button>
+      <button class="tab" onclick="tab('uploads')">Uploads</button>
+    </div>
+
+    <div class="card" id="list">
+      <h3>Patients</h3>
+      <table>
+        <thead><tr><th>Patient</th><th>ID</th><th>Doctor</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="uploads" style="display:none">
+      <h3>Recent Uploads</h3>
+      <table>
+        <thead><tr><th>Patient</th><th>File</th><th>Type</th><th>When</th></tr></thead>
+        <tbody id="utbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="modal" id="patient-modal">
+    <div class="sheet">
+      <h2>Add Patient</h2>
+      <div class="field"><label>Full Name</label><input id="pname" placeholder="Jane Doe"/></div>
+      <div class="field"><label>Patient ID</label><input id="pid" placeholder="RH-2025-001"/></div>
+      <div class="field"><label>Assigned Doctor</label><select id="pdoc"></select></div>
+      <div class="actions"><button class="btn" onclick="closePatient()">Cancel</button><button class="btn btn-primary" onclick="savePatient()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="upload-modal">
+    <div class="sheet">
+      <h2>Upload Result</h2>
+      <div class="field"><label>Patient</label><select id="uPatient"></select></div>
+      <div class="field"><label>Type</label><select id="uType"><option>Retina Image</option><option>Medical Report (PDF)</option></select></div>
+      <div class="field"><label>Mock File Name</label><input id="uFile" placeholder="left_fundus_001.png"/></div>
+      <div class="actions"><button class="btn" onclick="closeUpload()">Cancel</button><button class="btn btn-primary" onclick="saveUpload()">Upload</button></div>
+    </div>
+  </div>
+
+  <footer class="site"><div class="container inner">© <span id="y"></span> RetinalHeart AI</div></footer>
+
+  <script>
+    const doctors=["Dr. A. Patel","Dr. L. Wong","Dr. M. Singh","Dr. R. Khan"];
+    let patients=[
+      {name:"John Carter", pid:"RH-0001", doctor:"Dr. A. Patel", status:"Pending", created:"2025-09-01"},
+      {name:"Priya Nair", pid:"RH-0002", doctor:"Dr. L. Wong", status:"In Progress", created:"2025-09-02"},
+      {name:"Luis Garcia", pid:"RH-0003", doctor:"Dr. M. Singh", status:"Completed", created:"2025-09-05"}
+    ];
+    let uploads=[{patient:"John Carter", file:"fundus_left_01.png", type:"Retina Image", when:"2h ago"}];
+
+    function render(){
+      const tb=document.getElementById('tbody');tb.innerHTML='';
+      patients.forEach(p=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${p.name}</td><td>${p.pid}</td><td>${p.doctor}</td><td>${badge(p.status)}</td><td>${p.created}</td><td>
+          <button class='btn' onclick="openUpload('${p.name}')"><i class='fa-solid fa-upload'></i> Upload</button>
+          <button class='btn' onclick="done('${p.pid}')"><i class='fa-solid fa-check'></i> Done</button></td>`;
+        tb.appendChild(tr);
+      });
+      const ut=document.getElementById('utbody');ut.innerHTML='';
+      uploads.forEach(u=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${u.patient}</td><td>${u.file}</td><td>${u.type}</td><td>${u.when}</td>`;ut.appendChild(tr)});
+    }
+    function badge(s){const map={"Pending":"b-pending","In Progress":"b-progress","Completed":"b-done"};return `<span class='badge ${map[s]||'b-pending'}'>${s}</span>`}
+    function tab(which){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('#list,#uploads').forEach(s=>s.style.display='none');
+      if(which==='list'){document.querySelectorAll('.tab')[0].classList.add('active');document.getElementById('list').style.display='block'} else {document.querySelectorAll('.tab')[1].classList.add('active');document.getElementById('uploads').style.display='block'} }
+    function openPatient(){const s=document.getElementById('pdoc');s.innerHTML='';doctors.forEach(d=>{const o=document.createElement('option');o.textContent=d;o.value=d;s.appendChild(o)});document.getElementById('patient-modal').classList.add('open')}
+    function closePatient(){document.getElementById('patient-modal').classList.remove('open')}
+    function savePatient(){const name=document.getElementById('pname').value||`New Patient ${patients.length+1}`;const pid=document.getElementById('pid').value||`RH-${1000+patients.length}`;const doc=document.getElementById('pdoc').value||doctors[0];patients.unshift({name,pid,doctor:doc,status:'Pending',created:new Date().toISOString().slice(0,10)});closePatient();render();fillUploadSelector();}
+    function openUpload(patient){fillUploadSelector(patient);document.getElementById('upload-modal').classList.add('open')}
+    function closeUpload(){document.getElementById('upload-modal').classList.remove('open')}
+    function fillUploadSelector(patient){const s=document.getElementById('uPatient');s.innerHTML='';patients.forEach(p=>{const o=document.createElement('option');o.textContent=p.name;o.value=p.name;s.appendChild(o)});if(patient) s.value=patient}
+    function saveUpload(){const pt=document.getElementById('uPatient').value;const ty=document.getElementById('uType').value;const fn=document.getElementById('uFile').value||`fundus_${Math.floor(Math.random()*999)}.png`;uploads.unshift({patient:pt,file:fn,type:ty,when:'just now'});const ref=patients.find(p=>p.name===pt);if(ref && ref.status==='Pending') ref.status='In Progress';render();closeUpload();}
+    function done(id){const p=patients.find(x=>x.pid===id);if(p) p.status='Completed';render()}
+    document.getElementById('y').textContent=new Date().getFullYear();
+    render();
+  </script>
+</body>
+</html>
+
