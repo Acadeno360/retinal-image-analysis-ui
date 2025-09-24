@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login — RetinalHeart AI</title>
+  <title>Login — Eye4Heart AI</title>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <link href="./assets/css/base.css" rel="stylesheet" />
   <style>
@@ -21,7 +21,7 @@
 <body>
   <header class="site">
     <div class="container nav">
-      <div class="brand"><i class="fa-solid fa-eye"></i> RetinalHeart AI</div>
+      <div class="brand"><i class="fa-solid fa-eye"></i> Eye4Heart AI</div>
       <ul class="nav-links">
         <li><a href="./index.html">Home</a></li>
       </ul>
@@ -42,14 +42,14 @@
         <a class="btn" href="./index.html">Cancel</a>
         <button class="btn btn-primary" onclick="login()">Continue</button>
       </div>
-      <div class="help muted">Demo creds — Doctor: dr@demo.health · Lab: lab@demo.health · Admin: admin@retinalheart.ai · Password: demo123</div>
+      <div class="help muted">Demo creds — Doctor: dr@demo.health · Lab: lab@demo.health · Admin: admin@eye4heart.ai · Password: demo123</div>
     </div>
   </main>
 
-  <footer class="site"><div class="container inner">© <span id="y"></span> RetinalHeart AI</div></footer>
+  <footer class="site"><div class="container inner">© <span id="y"></span> Eye4Heart AI</div></footer>
 
   <script>
-    const demoUsers={doctor:{email:'dr@demo.health',password:'demo123'},lab:{email:'lab@demo.health',password:'demo123'},admin:{email:'admin@retinalheart.ai',password:'demo123'}};
+    const demoUsers={doctor:{email:'dr@demo.health',password:'demo123'},lab:{email:'lab@demo.health',password:'demo123'},admin:{email:'admin@eye4heart.ai',password:'demo123'}};
     function setRole(role){
       document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
       const idx={doctor:0,lab:1,admin:2}[role];
